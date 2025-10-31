@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Animal Saver</title>
+  <link rel="stylesheet" href="style.css" />
+  <meta name="color-scheme" content="light dark" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">🐾 Animal Saver</div>
+    <button id="themeToggle" class="theme-btn" aria-label="Toggle theme" type="button">🌙</button>
+  </header>
+
+  <section class="carousel" id="carousel" aria-label="Animal photos">
+    <div class="carousel-track">
+      <div class="slide"><img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=1600" alt="Dog close-up" /></div>
+      <div class="slide"><img src="https://images.unsplash.com/photo-1518791841217-8f162f1e1131?q=80&w=1600" alt="Cat close-up" /></div>
+      <div class="slide"><img src="https://images.unsplash.com/photo-1501706362039-c06b2d715385?q=80&w=1600" alt="Bird close-up" /></div>
+    </div>
+    <button class="nav prev" aria-label="Previous slide" type="button">‹</button>
+    <button class="nav next" aria-label="Next slide" type="button">›</button>
+    <div class="dots" aria-label="Slide navigation" role="tablist"></div>
+  </section>
+
+  <main class="wrap">
+    <section class="card" aria-labelledby="report-title">
+      <h2 id="report-title">Report an Injured Animal</h2>
+
+      <div class="label">Add Photo</div>
+      <div class="upload-card">
+        <div class="actions">
+          <label for="fileCamera" class="btn btn-blue">📷 Take Photo</label>
+          <input id="fileCamera" class="hidden-input" type="file" accept="image/*" capture="environment" />
+          <label for="fileGallery" class="btn btn-ghost">🖼️ Upload From Gallery</label>
+          <input id="fileGallery" class="hidden-input" type="file" accept="image/*" />
+        </div>
+        <img id="preview" class="preview" alt="Selected photo preview" />
+        <div id="imgMeta" class="meta" aria-live="polite"></div>
+      </div>
+
+      <div class="label">Your Name</div>
+      <input id="name" class="input" placeholder="Full name" autocomplete="name" required />
+
+      <div class="label">What happened?</div>
+      <div class="incident-options" role="radiogroup" aria-label="Incident type">
+        <label class="chip"><input type="radio" name="type" value="Accident" checked /> Accident</label>
+        <label class="chip"><input type="radio" name="type" value="Injured" /> Injured</label>
+        <label class="chip"><input type="radio" name="type" value="Dead" /> Dead</label>
+        <label class="chip"><input type="radio" name="type" value="Abandoned" /> Abandoned</label>
+        <label class="chip"><input type="radio" name="type" value="Other" /> Other</label>
+      </div>
+      <input id="typeOther" class="input input--thin" placeholder="If 'Other', describe briefly" inputmode="text" />
+
+      <div class="label">Short message</div>
+      <textarea id="message" class="textarea" placeholder="Add quick details (landmark, color, direction)..." ></textarea>
+
+      <div class="label">Location</div>
+      <div class="loc-box">
+        <button id="locBtn" class="btn btn-blue" type="button">📍 Get Location</button>
+        <div class="loc-info">
+          <div id="coordsText" class="meta" aria-live="polite"></div>
+          <a id="openMaps" class="meta" href="#" target="_blank" rel="noopener noreferrer"></a>
+          <div id="locStatus" class="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <br />
+      <button id="sendBtn" class="btn btn-accent btn--full" type="button">Send Report</button>
+      <div id="formError" class="status status--error" aria-live="assertive"></div>
+    </section>
+
+    <p class="footer">By sending, you agree to share the photo and location to help rescuers reach faster.</p>
+  </main>
+
+  <section id="successScreen" class="fullscreen" aria-hidden="true">
+    <div class="success-wrap">
+      <div class="success-emoji" aria-hidden="true">✅</div>
+      <h2>Report Sent</h2>
+      <p class="meta" id="successMsg">Thank you. Volunteers have received your report.</p>
+      <div class="success-actions">
+        
+        <button id="newReportBtn" class="btn btn-blue" type="button">Send Another</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js?v=45"></script>
+</body>
+</html>

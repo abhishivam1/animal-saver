@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Dashboard - Animal Saver</title>
+  <link rel="stylesheet" href="style.css?v=44" />
+  <meta name="color-scheme" content="light dark" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">🐾 Animal Saver — Admin</div>
+    <button id="themeToggle" class="theme-btn" aria-label="Toggle theme" type="button">🌙</button>
+  </header>
+
+  <div class="admin-container">
+    <aside class="sidebar" aria-label="Report filters">
+      <h2>Reports</h2>
+      <button id="btnNotChecked" class="side-btn" type="button">Not Checked</button>
+      <button id="btnChecked" class="side-btn" type="button">Checked</button>
+    </aside>
+
+    <main class="reports">
+      <h2 id="reportTitle">Not Checked Reports</h2>
+      <ul id="reportList" aria-live="polite"></ul>
+    </main>
+  </div>
+
+  <script>
+  const SUN='🌞',MOON='🌙';
+  function applySavedTheme(){const h=document.documentElement;const s=localStorage.getItem('theme')||'dark';h.setAttribute('data-theme',s==='light'?'light':'dark');const t=document.getElementById('themeToggle');if(t)t.textContent=s==='light'?SUN:MOON;}
+  function toggleTheme(){const h=document.documentElement;const c=h.getAttribute('data-theme')==='light'?'dark':'light';h.setAttribute('data-theme',c);localStorage.setItem('theme',c);const t=document.getElementById('themeToggle');if(t)t.textContent=c==='light'?SUN:MOON;}
+  document.addEventListener('DOMContentLoaded',applySavedTheme);
+  document.addEventListener('click',e=>{if(e.target&&e.target.id==='themeToggle')toggleTheme();});
+
+  const safe=s=>(s||s===0)?String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'):'';
+  function normalizeImgUrl(u){if(!u)return'';if(/^https?:\/\//i.test(u))return u;if(u.startsWith('//'))return location.protocol+u;return u.startsWith('/')?(location.origin+u):(location.origin+'/as/'+u.replace(/^\.?\/*/,''));}
+
+  async function apiGet(){const r=await fetch('/as/reports.php',{cache:'no-store'});const t=await r.text();if(!r.ok)throw new Error(t.slice(0,200));return JSON.parse(t);}
+  async function apiCheck(id){const r=await fetch('/as/reports.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'check',id})});const t=await r.text();if(!r.ok)throw new Error(t.slice(0,200));return JSON.parse(t);}
+
+  function render(tab, reports){
+    const list=document.getElementById('reportList'), title=document.getElementById('reportTitle');
+    title.textContent = tab==='checked'?'Checked Reports':'Not Checked Reports';
+    list.innerHTML='';
+    reports.forEach(r=>{
+      const show=(tab==='checked'&&r.checked)||(tab==='notChecked'&&!r.checked);
+      if(!show)return;
+      const lat=r.location&&r.location.lat, lon=r.location&&r.location.lon, acc=r.location&&r.location.accuracy;
+      const ts=r.createdAt? new Date(r.createdAt).toLocaleString() : '';
+      const coords=(lat&&lon)?`${lat.toFixed(6)}, ${lon.toFixed(6)} • ±${Math.round(acc||0)}m`:'N/A';
+      const li=document.createElement('li');
+      li.innerHTML=`<div class="report-grid">
+        <img class="report-img" src="${normalizeImgUrl(r.image)}" alt="Reported animal photo" onerror="this.style.display='none'">
+        <div class="report-meta">
+          <p><strong>Name:</strong> ${safe(r.name)}</p>
+          <p><strong>Type:</strong> ${safe(r.type||'')}</p>
+          <p><strong>Message:</strong> ${safe(r.message||'')}</p>
+          <p><strong>Submitted:</strong> ${ts}</p>
+          <p><strong>Coordinates:</strong> ${coords}</p>
+          <p><a href="https://www.openstreetmap.org/?mlat=${lat||0}&mlon=${lon||0}#map=17/${lat||0}/${lon||0}" target="_blank" rel="noopener noreferrer">Open in OpenStreetMap</a></p>
+          ${tab==='notChecked'?`<div class="report-actions"><label class="checkline"><input type="checkbox" data-id="${r.id}" class="mark"> Mark as Checked</label></div>`:''}
+        </div></div>`;
+      list.appendChild(li);
+    });
+    if(!list.children.length){const li=document.createElement('li');li.textContent='No reports in this view yet.';list.appendChild(li);}
+  }
+
+  async function boot(){
+    const pass=prompt('Enter admin password:'); if(pass!=='admin123'){alert('Wrong password!');location.href='index.html';return;}
+    let tab='notChecked';
+    const refresh=async()=>{document.getElementById('reportList').innerHTML='Loading...';try{const data=await apiGet();render(tab,data);}catch(e){document.getElementById('reportList').innerHTML=`<li>Failed to load: ${safe(e.message||e)}</li>`;}};
+    document.getElementById('btnNotChecked').addEventListener('click',()=>{tab='notChecked';refresh();});
+    document.getElementById('btnChecked').addEventListener('click',()=>{tab='checked';refresh();});
+    document.getElementById('reportList').addEventListener('change',async e=>{if(e.target&&e.target.classList.contains('mark')){try{await apiCheck(e.target.getAttribute('data-id'));await refresh();}catch(err){alert('Update failed: '+(err.message||err));}}});
+    await refresh();
+  }
+  window.addEventListener('DOMContentLoaded',boot);
+  </script>
+</body>
+</html>
